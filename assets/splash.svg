@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
+  <defs>
+    <linearGradient id="splashBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4f46e5"/>
+      <stop offset="100%" style="stop-color:#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <!-- Background -->
+  <rect width="2732" height="2732" fill="url(#splashBg)"/>
+  <!-- Decorative circles -->
+  <circle cx="2500" cy="400" r="700" fill="white" opacity="0.05"/>
+  <circle cx="300" cy="2400" r="600" fill="white" opacity="0.05"/>
+  <!-- Center icon -->
+  <!-- Person avatar circle -->
+  <circle cx="1366" cy="1200" r="280" fill="white" opacity="0.95"/>
+  <circle cx="1366" cy="1110" r="150" fill="#4f46e5"/>
+  <ellipse cx="1366" cy="1350" rx="185" ry="140" fill="#4f46e5"/>
+  <!-- App name -->
+  <text x="1366" y="1620" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="white" text-anchor="middle">Employee</text>
+  <text x="1366" y="1760" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="white" text-anchor="middle">Portal</text>
+  <!-- Tagline -->
+  <text x="1366" y="1860" font-family="Arial, sans-serif" font-size="60" fill="white" opacity="0.7" text-anchor="middle">Manage your team</text>
+</svg>

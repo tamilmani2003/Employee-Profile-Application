@@ -1,0 +1,47 @@
+﻿# Angular
+node_modules/
+dist/
+.angular/
+playwright-report/
+test-results/
+
+# .NET build output
+api/**/bin/
+api/**/obj/
+obj/
+bin/
+
+# TypeScript compiled output
+out-tsc/
+dist/
+
+# Playwright test artifacts
+test-results/
+playwright-report/
+
+# Sensitive config — never commit production secrets
+api/**/appsettings.Production.json
+
+# Logs
+api/**/*.log
+api/**/*.err.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.user
+
+# Android / Capacitor build output
+android/
+
+# JVM crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# TypeScript compiler output
+out-tsc/
+
+# Playwright test artifacts
+playwright-report/
+test-results/

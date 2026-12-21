@@ -1,0 +1,211 @@
+<div class="reports-page">
+
+  <div class="reports-header">
+    <div>
+      <h1><i class="bi bi-bar-chart-line-fill"></i> Reports</h1>
+      <p>Select a month and year to view and download the employee report.</p>
+    </div>
+  </div>
+
+  <!-- API ERROR -->
+  @if (apiError) {
+    <div class="validation-banner">
+      <i class="bi bi-exclamation-triangle-fill"></i> {{ apiError }}
+    </div>
+  }
+
+  <!-- FILTER CARD -->
+  <div class="filter-card">
+    <h4>Filter Report</h4>
+
+    <div class="filter-controls">
+
+      <div class="filter-group">
+        <label>Month <span class="req">*</span></label>
+        <select [(ngModel)]="selectedMonth" class="filter-select" [class.invalid]="submitted && !selectedMonth">
+          <option value="">Select month</option>
+          @for (m of months; track m.value) {
+            <option [value]="m.value">{{ m.label }}</option>
+          }
+        </select>
+        @if (submitted && !selectedMonth) {
+          <span class="error-hint">Month is required</span>
+        }
+      </div>
+
+      <div class="filter-group">
+        <label>Year <span class="req">*</span></label>
+        <select [(ngModel)]="selectedYear" class="filter-select" [class.invalid]="submitted && !selectedYear">
+          <option value="">Select year</option>
+          @for (y of years; track y) {
+            <option [value]="y">{{ y }}</option>
+          }
+        </select>
+        @if (submitted && !selectedYear) {
+          <span class="error-hint">Year is required</span>
+        }
+      </div>
+
+      <div class="filter-group">
+        <label>Status</label>
+        <select [(ngModel)]="selectedStatus" class="filter-select">
+          <option value="">All Status</option>
+          <option value="Active">Active</option>
+          <option value="On Leave">On Leave</option>
+        </select>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-search" (click)="search()" [disabled]="loading">
+          <i class="bi bi-search"></i> View Report
+        </button>
+        <button
+          class="btn-download btn-pdf"
+          (click)="downloadPDF()"
+          [disabled]="!filtersSelected || filteredEmployees.length === 0"
+          title="Download as PDF">
+          <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+        </button>
+        <button
+          class="btn-download btn-csv"
+          (click)="downloadCSV()"
+          [disabled]="!filtersSelected || filteredEmployees.length === 0"
+          title="Download as CSV">
+          <i class="bi bi-filetype-csv"></i> CSV
+        </button>
+        <button
+          class="btn-download btn-excel"
+          (click)="downloadExcel()"
+          [disabled]="!filtersSelected || filteredEmployees.length === 0"
+          title="Download as Excel">
+          <i class="bi bi-file-earmark-excel-fill"></i> Excel
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  @if (hasSearched) {
+
+    @if (!filtersSelected) {
+      <div class="validation-banner">
+        <i class="bi bi-exclamation-circle-fill"></i>
+        Please select both month and year to view the report.
+      </div>
+    }
+
+    @else if (loading) {
+      <div class="no-data-card">
+        <i class="bi bi-hourglass-split spin"></i>
+        <h4>Loading...</h4>
+      </div>
+    }
+
+    @else if (filteredEmployees.length === 0) {
+      <div class="no-data-card">
+        <i class="bi bi-inbox"></i>
+        <h4>No records found</h4>
+        <p>No employees were added in the selected period.</p>
+      </div>
+    }
+
+    @else {
+      <div class="report-table-card">
+        <div class="table-header-row">
+          <h4>{{ filteredEmployees.length }} employee(s) found</h4>
+          <div class="status-counts">
+            <span class="count-badge active-badge">
+              <i class="bi bi-person-check-fill"></i> Active: {{ activeCount }}
+            </span>
+            <span class="count-badge leave-badge">
+              <i class="bi bi-person-dash-fill"></i> On Leave: {{ onLeaveCount }}
+            </span>
+          </div>
+        </div>
+
+        <!-- DESKTOP TABLE -->
+        <div class="table-responsive desktop-table">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>EMPLOYEE</th>
+                <th>DEPARTMENT</th>
+                <th>ROLE</th>
+                <th>EXPERIENCE</th>
+                <th>STATUS</th>
+                <th>JOIN DATE</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (emp of filteredEmployees; track emp.id ?? emp.email) {
+                <tr>
+                  <td><span class="emp-id">{{ emp.id }}</span></td>
+                  <td>
+                    <div class="emp-info">
+                      <img [src]="emp.image" [alt]="emp.name" class="emp-avatar" />
+                      <div>
+                        <div class="emp-name">{{ emp.name }}</div>
+                        <div class="emp-email">{{ emp.email }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ emp.department }}</td>
+                  <td>{{ emp.role }}</td>
+                  <td><span class="exp-badge"><i class="bi bi-briefcase-fill"></i> {{ emp.experience }}</span></td>
+                  <td>
+                    <span class="status-badge" [ngClass]="emp.status === 'Active' ? 'active' : 'leave'">
+                      {{ emp.status }}
+                    </span>
+                  </td>
+                  <td>{{ emp.createdAtUtc | date:'dd MMM yyyy' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- MOBILE CARDS -->
+        <div class="mobile-cards">
+          @for (emp of filteredEmployees; track emp.id ?? emp.email) {
+            <div class="emp-card">
+              <div class="emp-card-top">
+                <img [src]="emp.image" [alt]="emp.name" class="emp-card-avatar" />
+                <div class="emp-card-info">
+                  <div class="emp-card-name">{{ emp.name }}</div>
+                  <div class="emp-card-email">{{ emp.email }}</div>
+                  <div class="emp-card-id">#{{ emp.id }}</div>
+                </div>
+                <span class="status-badge" [ngClass]="emp.status === 'Active' ? 'active' : 'leave'">
+                  {{ emp.status }}
+                </span>
+              </div>
+              <div class="emp-card-details">
+                <div class="emp-card-detail">
+                  <i class="bi bi-building"></i>
+                  <span>{{ emp.department }}</span>
+                </div>
+                <div class="emp-card-detail">
+                  <i class="bi bi-person-badge"></i>
+                  <span>{{ emp.role }}</span>
+                </div>
+                <div class="emp-card-detail">
+                  <i class="bi bi-briefcase-fill"></i>
+                  <span>{{ emp.experience }}</span>
+                </div>
+                <div class="emp-card-detail">
+                  <i class="bi bi-calendar3"></i>
+                  <span>{{ emp.createdAtUtc | date:'dd MMM yyyy' }}</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+      </div>
+    }
+
+  }
+
+</div>

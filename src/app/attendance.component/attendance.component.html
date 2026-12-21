@@ -1,0 +1,580 @@
+<div class="attendance-page container-fluid">
+
+  <!-- ═══════════════ MOBILE VIEW ═══════════════ -->
+  <div class="mobile-attendance">
+
+    <!-- Header -->
+    <div class="mob-att-header">
+      <div>
+        <p class="mob-att-sub">Today's Overview</p>
+        <h2 class="mob-att-title">Attendance</h2>
+        <p class="mob-att-date">{{ currentDate }}</p>
+      </div>
+      <button class="mob-mark-btn" (click)="openAttendanceModal()">
+        <i class="bi bi-plus-lg"></i>
+        Mark
+      </button>
+    </div>
+
+    <!-- Success alert -->
+    <div class="success-alert" *ngIf="attendanceMarked">
+      <i class="bi bi-check-circle-fill"></i> Attendance Marked Successfully!
+    </div>
+
+    <!-- Stat rows (real data) -->
+    <div class="mob-att-stats">
+      <div class="mob-att-stat present">
+        <div class="mob-att-icon"><i class="bi bi-person-check-fill"></i></div>
+        <div class="mob-att-info"><span>Total Employees</span><h3>{{ totalCount }}</h3></div>
+        <small>All staff</small>
+      </div>
+      <div class="mob-att-stat present">
+        <div class="mob-att-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div class="mob-att-info"><span>Active</span><h3>{{ activeCount }}</h3></div>
+        <small>Working today</small>
+      </div>
+      <div class="mob-att-stat leave">
+        <div class="mob-att-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+        <div class="mob-att-info"><span>On Leave</span><h3>{{ leaveCount }}</h3></div>
+        <small>Approved leaves</small>
+      </div>
+    </div>
+
+    <!-- Live Activity -->
+    <div class="mob-live-section">
+      <div class="mob-live-title">
+        <h4>Live Activity</h4>
+        <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+      </div>
+      <div class="mob-activity-grid">
+        <div class="mob-activity-box">
+          <h4>92%</h4><span>Productivity</span>
+        </div>
+        <div class="mob-activity-box">
+          <h4>45</h4><span>In Meetings</span>
+        </div>
+        <div class="mob-activity-box">
+          <h4>180</h4><span>Online</span>
+        </div>
+        <div class="mob-activity-box">
+          <h4>15</h4><span>Late Check-ins</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Employees List (accordion) -->
+    <h4 class="mob-list-title mob-list-toggle" (click)="showActiveList = !showActiveList">
+      <div class="mob-list-left">
+        <i class="bi bi-check-circle-fill" style="color:#10b981"></i>
+        Active Employees
+        <span class="mob-list-count">{{ activeCount }}</span>
+      </div>
+      <i class="bi mob-toggle-icon" [class.bi-chevron-down]="!showActiveList" [class.bi-chevron-up]="showActiveList"></i>
+    </h4>
+
+    @if (showActiveList) {
+      @if (loading) {
+        <div class="mob-att-loading">
+          @for (i of [1,2,3]; track i) {
+            <div class="mob-att-skeleton"></div>
+          }
+        </div>
+      } @else {
+        <div class="mob-emp-list">
+          @for (emp of activeList; track emp.id) {
+            <div class="mob-emp-item">
+              <img [src]="getAvatar(emp)" class="mob-emp-img" />
+              <div class="mob-emp-info">
+                <strong>{{ emp.name }}</strong>
+                <span>{{ emp.role }}</span>
+                <span class="mob-emp-dept">{{ emp.department }}</span>
+              </div>
+              <div class="mob-emp-right">
+                <span class="mob-emp-status active">Active</span>
+                <div class="mob-emp-perf-bar">
+                  <div class="mob-emp-perf-fill" [style.width.%]="emp.performance"></div>
+                </div>
+                <small>{{ emp.performance }}%</small>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    <!-- On Leave Employees List (accordion) -->
+    @if (leaveCount > 0) {
+      <h4 class="mob-list-title mob-list-toggle" style="margin-top:12px" (click)="showLeaveList = !showLeaveList">
+        <div class="mob-list-left">
+          <i class="bi bi-calendar2-check-fill" style="color:#f59e0b"></i>
+          On Leave
+          <span class="mob-list-count leave">{{ leaveCount }}</span>
+        </div>
+        <i class="bi mob-toggle-icon" [class.bi-chevron-down]="!showLeaveList" [class.bi-chevron-up]="showLeaveList"></i>
+      </h4>
+      @if (showLeaveList) {
+        <div class="mob-emp-list">
+          @for (emp of leaveList; track emp.id) {
+            <div class="mob-emp-item">
+              <img [src]="getAvatar(emp)" class="mob-emp-img" />
+              <div class="mob-emp-info">
+                <strong>{{ emp.name }}</strong>
+                <span>{{ emp.role }}</span>
+                <span class="mob-emp-dept">{{ emp.department }}</span>
+              </div>
+              <div class="mob-emp-right">
+                <span class="mob-emp-status leave">On Leave</span>
+                <div class="mob-emp-perf-bar">
+                  <div class="mob-emp-perf-fill leave" [style.width.%]="emp.performance"></div>
+                </div>
+                <small>{{ emp.performance }}%</small>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+  </div>
+  <!-- ═══════════════ END MOBILE VIEW ═══════════════ -->
+
+  <!-- TOP NAVBAR -->
+
+  <div class="top-navbar desktop-only">
+
+    <div>
+
+      <h1>
+        Attendance Dashboard
+      </h1>
+
+      <p>
+        Track employee attendance, working hours & live activity
+      </p>
+
+    </div>
+
+    <div class="top-actions">
+
+      <!-- LIVE DATE + TIME -->
+
+      <div class="date-box">
+
+        <i class="bi bi-calendar-event-fill"></i>
+
+        <span>
+          {{ currentDate }}
+        </span>
+
+      </div>
+
+      <!-- LIVE CLOCK -->
+
+      <div class="date-box">
+
+        <i class="bi bi-clock-fill"></i>
+
+        <span>
+          {{ currentTime }}
+        </span>
+
+      </div>
+
+      <!-- BUTTON -->
+
+      <button class="mark-btn"
+              (click)="openAttendanceModal()">
+
+        <i class="bi bi-plus-circle-fill"></i>
+
+        Mark Attendance
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+
+  <div class="success-alert"
+       *ngIf="attendanceMarked">
+
+    <i class="bi bi-check-circle-fill"></i>
+
+    Attendance Marked Successfully!
+
+  </div>
+
+  <!-- STATS (desktop only) -->
+
+  <div class="row g-2 mb-3 desktop-only">
+
+    <div class="col-lg-3 col-md-6">
+
+      <div class="attendance-card present-card">
+        <div>
+          <span>Total Employees</span>
+          <h2>{{ totalCount }}</h2>
+          <small>All staff</small>
+        </div>
+        <div class="card-icon"><i class="bi bi-people-fill"></i></div>
+      </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+      <div class="attendance-card present-card">
+        <div>
+          <span>Active</span>
+          <h2>{{ activeCount }}</h2>
+          <small>Working today</small>
+        </div>
+        <div class="card-icon"><i class="bi bi-person-check-fill"></i></div>
+      </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+      <div class="attendance-card leave-card">
+        <div>
+          <span>On Leave</span>
+          <h2>{{ leaveCount }}</h2>
+          <small>Approved leaves</small>
+        </div>
+        <div class="card-icon"><i class="bi bi-calendar2-check-fill"></i></div>
+      </div>
+
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+
+      <div class="attendance-card absent-card">
+        <div>
+          <span>Absent</span>
+          <h2>{{ absentCount }}</h2>
+          <small>Needs follow-up</small>
+        </div>
+        <div class="card-icon"><i class="bi bi-person-x-fill"></i></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- LIVE STATUS (desktop only) -->
+
+  <div class="live-status-card desktop-only">
+
+    <div class="live-header">
+
+      <div>
+
+        <h3>
+          Live Office Activity
+        </h3>
+
+        <p>
+          Real-time employee office status
+        </p>
+
+      </div>
+
+      <div class="live-badge">
+
+        <span class="live-dot"></span>
+
+        LIVE
+
+      </div>
+
+    </div>
+
+    <div class="activity-grid">
+
+      <div class="activity-box">
+
+        <h4>
+          92%
+        </h4>
+
+        <span>
+          Productivity
+        </span>
+
+      </div>
+
+      <div class="activity-box">
+
+        <h4>
+          45
+        </h4>
+
+        <span>
+          In Meetings
+        </span>
+
+      </div>
+
+      <div class="activity-box">
+
+        <h4>
+          180
+        </h4>
+
+        <span>
+          Online
+        </span>
+
+      </div>
+
+      <div class="activity-box">
+
+        <h4>
+          15
+        </h4>
+
+        <span>
+          Late Check-ins
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TABLE (desktop only) -->
+
+  <div class="attendance-table-card desktop-only">
+
+    <div class="table-header">
+
+      <div>
+
+        <h3>
+          Today Attendance
+        </h3>
+
+        <p>
+          Employee attendance details & work progress
+        </p>
+
+      </div>
+
+      <div class="table-actions">
+
+        <div class="search-box">
+
+          <i class="bi bi-search"></i>
+
+          <input type="text"
+                 placeholder="Search employee">
+
+        </div>
+
+        <button class="export-btn">
+
+          <i class="bi bi-download"></i>
+
+          Export
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="table-responsive">
+
+      <table class="table attendance-table align-middle">
+
+        <thead>
+
+          <tr>
+
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Check In</th>
+            <th>Status</th>
+            <th>Working Hours</th>
+            <th>Performance</th>
+            <th>Action</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr>
+
+            <td>
+
+              <div class="employee-info">
+
+                <img src="https://ui-avatars.com/api/?name=Tamilmani&background=2563eb&color=fff&size=128&bold=true&rounded=true">
+
+                <div>
+
+                  <h6>
+                    Tamilmani
+                  </h6>
+
+                  <span>
+                    Angular Developer
+                  </span>
+
+                </div>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <span class="department development">
+
+                Development
+
+              </span>
+
+            </td>
+
+            <td>
+
+              09:02 AM
+
+            </td>
+
+            <td>
+
+              <span class="status present-status">
+
+                Present
+
+              </span>
+
+            </td>
+
+            <td>
+
+              {{ workingHours }}
+
+            </td>
+
+            <td>
+
+              <div class="progress progress-custom">
+
+                <div class="progress-bar"
+                     style="width:92%">
+
+                </div>
+
+              </div>
+
+            </td>
+
+            <td>
+
+              <div class="action-buttons">
+
+                <button class="action-btn view-btn">
+
+                  <i class="bi bi-eye-fill"></i>
+
+                </button>
+
+                <button class="action-btn edit-btn">
+
+                  <i class="bi bi-pencil-fill"></i>
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL -->
+
+<div class="attendance-modal"
+     *ngIf="showAttendanceModal">
+
+  <div class="attendance-modal-box">
+
+    <div class="modal-top">
+
+      <h3>
+        Mark Attendance
+      </h3>
+
+      <button class="close-btn"
+              (click)="closeAttendanceModal()">
+
+        <i class="bi bi-x-lg"></i>
+
+      </button>
+
+    </div>
+
+    <div class="modal-body">
+
+      <div class="attendance-user">
+
+        <img src="https://i.pravatar.cc/100?img=12">
+
+        <div>
+
+          <h5>
+            Tamilmani
+          </h5>
+
+          <span>
+            Angular Developer
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="checkin-box">
+
+        <h2>
+          {{ currentTime }}
+        </h2>
+
+        <p>
+          Current Check In Time
+        </p>
+
+      </div>
+
+      <button class="confirm-btn"
+              (click)="markAttendance()">
+
+        Confirm Attendance
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

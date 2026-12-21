@@ -1,0 +1,605 @@
+<div class="employees-page container-fluid">
+  <div class="employees-header">
+    <div>
+      <h1>Employees</h1>
+      <p>Manage employee profiles, departments and performance</p>
+    </div>
+
+    <div class="header-right">
+      <div class="search-box desktop-search">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Search employees..." [(ngModel)]="searchText" />
+      </div>
+
+      <!-- Export buttons (desktop: shown, mobile: hidden via CSS) -->
+      <div class="export-btn-group header-export">
+        <button class="add-employee-btn btn-export" (click)="downloadEmployeePDF()">
+          <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+        </button>
+        <button class="add-employee-btn btn-export" (click)="printEmployees()">
+          <i class="bi bi-printer-fill"></i> Print
+        </button>
+        <button class="add-employee-btn btn-export" (click)="exportExcel()">
+          <i class="bi bi-file-earmark-excel-fill"></i> Export Excel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab bar -->
+  <div class="emp-tab-bar">
+    <button class="emp-tab" [class.active]="activeTab === 'list'" (click)="activeTab = 'list'">
+      <i class="bi bi-people-fill"></i> Employee List
+    </button>
+    <button class="emp-tab" [class.active]="activeTab === 'add'" (click)="openAddTab()" data-testid="open-add-modal">
+      <i class="bi bi-plus-circle-fill"></i> Add Employee
+    </button>
+  </div>
+
+  <!-- ── LIST TAB ── -->
+  @if (activeTab === 'list') {
+
+    <!-- SQL banner (desktop: shown, mobile: hidden via CSS) -->
+    @if (apiOnline) {
+      <div class="api-banner">
+        <i class="bi bi-cloud-check-fill"></i> Demo mode — changes are saved in your browser
+      </div>
+    } @else if (statusMsg) {
+      <div class="api-banner offline">
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ statusMsg }} — start the API to save to database
+      </div>
+    }
+
+    <!-- Mobile only: compact status chip -->
+    <div class="mobile-status-row">
+      <div class="api-status-chip" [class.online]="apiOnline" [class.offline]="!apiOnline">
+        <i class="bi" [class.bi-cloud-check-fill]="apiOnline" [class.bi-exclamation-triangle-fill]="!apiOnline"></i>
+        <span>{{ apiOnline ? 'Connected' : 'Offline' }}</span>
+      </div>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-2 mb-3">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card blue">
+          <div><h6>Total</h6><h2>{{ employees.length }}</h2></div>
+          <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card green">
+          <div><h6>Active</h6><h2>{{ activeEmployeesCount }}</h2></div>
+          <div class="stat-icon"><i class="bi bi-person-check-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card orange">
+          <div><h6>On Leave</h6><h2>{{ onLeaveEmployeesCount }}</h2></div>
+          <div class="stat-icon"><i class="bi bi-calendar-event-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card purple">
+          <div><h6>Depts</h6><h2>{{ departmentsCount }}</h2></div>
+          <div class="stat-icon"><i class="bi bi-building-fill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile-only search (above employee list) -->
+    <div class="search-box mobile-search">
+      <i class="bi bi-search"></i>
+      <input type="text" placeholder="Search employees..." [(ngModel)]="searchText" />
+    </div>
+
+    <!-- Filter row -->
+    <div class="filter-row">
+      <select class="filter-select" [(ngModel)]="filterStatus">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="On Leave">On Leave</option>
+      </select>
+      <select class="filter-select" [(ngModel)]="filterDepartment">
+        <option value="">All Departments</option>
+        @for (dept of uniqueDepartments; track dept) {
+          <option [value]="dept">{{ dept }}</option>
+        }
+      </select>
+      @if (filterStatus || filterDepartment) {
+        <button class="filter-clear-btn" (click)="filterStatus=''; filterDepartment=''">
+          <i class="bi bi-x-circle"></i> Clear
+        </button>
+      }
+    </div>
+
+    <!-- Employee table -->
+    <div class="employee-table-card">
+      <div class="table-top">
+        <div>
+          <h3>Employee Directory</h3>
+          <p>Latest employee records</p>
+        </div>
+        <!-- Mobile: export buttons in table-top -->
+        <div class="mobile-export-group">
+          <button class="mob-exp-btn" (click)="downloadEmployeePDF()">
+            <div class="mob-exp-icon"><i class="bi bi-file-earmark-pdf-fill"></i></div>
+            <span>PDF</span>
+          </button>
+          <button class="mob-exp-btn" (click)="printEmployees()">
+            <div class="mob-exp-icon"><i class="bi bi-printer-fill"></i></div>
+            <span>Print</span>
+          </button>
+          <button class="mob-exp-btn" (click)="exportExcel()">
+            <div class="mob-exp-icon"><i class="bi bi-file-earmark-excel-fill"></i></div>
+            <span>Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Skeleton loading -->
+      @if (loading) {
+        <div class="skeleton-wrap">
+          @for (i of [1,2,3,4,5]; track i) {
+            <div class="skeleton-row">
+              <div class="skeleton-circle"></div>
+              <div class="skeleton-lines">
+                <div class="skeleton-line long"></div>
+                <div class="skeleton-line short"></div>
+              </div>
+              <div class="skeleton-line mid"></div>
+              <div class="skeleton-line mid"></div>
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line mid"></div>
+              <div class="skeleton-actions">
+                <div class="skeleton-btn"></div>
+                <div class="skeleton-btn"></div>
+                <div class="skeleton-btn"></div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (apiError) {
+        <p style="text-align:center;padding:20px;color:#ef4444;">⚠ {{ apiError }}</p>
+      } @else {
+
+        <!-- Desktop/Tablet: table view -->
+        <div class="table-responsive desktop-table">
+          <table class="table align-middle employee-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Role</th>
+                <th>Experience</th>
+                <th>Status</th>
+                <th>Performance</th>
+                <th>Salary</th>
+                <th>Created Date</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (emp of filteredEmployees; track emp.id) {
+                <tr>
+                  <td>
+                    <div class="employee-info">
+                      <img [src]="getAvatar(emp)" alt="employee" />
+                      <div>
+                        <h6>{{ emp.name }}</h6>
+                        <span>{{ emp.email }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="department">{{ emp.department }}</span></td>
+                  <td>{{ emp.role }}</td>
+                  <td>
+                    <div class="experience-badge">
+                      <i class="bi bi-briefcase-fill"></i> {{ emp.experience }}
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status" [ngClass]="{ active: emp.status === 'Active', leave: emp.status === 'On Leave' }">
+                      {{ emp.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="progress progress-bar-custom print-hide">
+                      <div class="progress-bar" [style.width.%]="emp.performance"></div>
+                    </div>
+                    <span class="print-perf">{{ emp.performance }}%</span>
+                  </td>
+                  <td>
+                    @if (emp.salary) {
+                      <span class="salary-badge">\${{ emp.salary | number }}</span>
+                    } @else {
+                      <span class="salary-none">—</span>
+                    }
+                  </td>
+                  <td>{{ emp.createdAtUtc ? (emp.createdAtUtc | date:'dd MMM yyyy') : '-' }}</td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="action-btn view"   (click)="viewEmployee(emp)">  <i class="bi bi-eye-fill"></i>    </button>
+                      <button class="action-btn edit"   (click)="editEmployee(emp)">  <i class="bi bi-pencil-fill"></i> </button>
+                      <button class="action-btn delete" (click)="deleteEmployee(emp)"><i class="bi bi-trash-fill"></i>  </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile: card view -->
+        <div class="mobile-cards">
+          @for (emp of filteredEmployees; track emp.id) {
+            <div class="emp-card">
+              <div class="emp-card-top">
+                <img [src]="getAvatar(emp)" alt="employee" class="emp-card-img" />
+                <div class="emp-card-info">
+                  <h6 class="emp-card-name">{{ emp.name }}</h6>
+                  <span class="emp-card-email">{{ emp.email }}</span>
+                  <div class="emp-card-badges">
+                    <span class="department">{{ emp.department }}</span>
+                    <span class="status" [ngClass]="{ active: emp.status === 'Active', leave: emp.status === 'On Leave' }">{{ emp.status }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="emp-card-meta">
+                <div class="emp-card-meta-item">
+                  <i class="bi bi-briefcase-fill"></i>
+                  <span>{{ emp.role }}</span>
+                </div>
+                <div class="emp-card-meta-item">
+                  <i class="bi bi-clock-fill"></i>
+                  <span>{{ emp.experience }}</span>
+                </div>
+                @if (emp.salary) {
+                  <div class="emp-card-meta-item">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span>\${{ emp.salary | number }}</span>
+                  </div>
+                }
+              </div>
+              <div class="emp-card-perf">
+                <div class="emp-card-perf-label">
+                  <span>Performance</span>
+                  <span class="emp-card-perf-val">{{ emp.performance }}%</span>
+                </div>
+                <div class="progress progress-bar-custom">
+                  <div class="progress-bar" [style.width.%]="emp.performance"></div>
+                </div>
+              </div>
+              <div class="emp-card-actions">
+                <button class="action-btn view"   (click)="viewEmployee(emp)"><i class="bi bi-eye-fill"></i> View</button>
+                <button class="action-btn edit"   (click)="editEmployee(emp)"><i class="bi bi-pencil-fill"></i> Edit</button>
+                <button class="action-btn delete" (click)="deleteEmployee(emp)"><i class="bi bi-trash-fill"></i> Delete</button>
+              </div>
+            </div>
+          }
+        </div>
+
+      }
+    </div>
+
+  }
+
+  <!-- ── ADD TAB ── -->
+  @else if (activeTab === 'add') {
+    <div class="add-tab-card">
+      <div class="add-tab-header">
+        <h3><i class="bi bi-person-plus-fill"></i> Add New Employee</h3>
+        <p>Fill in the details below to add a new employee</p>
+      </div>
+
+      <div class="add-tab-body">
+
+        @if (saveError) {
+          <div class="save-error-banner">⚠ {{ saveError }}</div>
+        }
+
+        <div class="add-form-grid">
+
+          <div class="mb-3">
+            <label>Name <span class="required-star">*</span></label>
+            <input
+              type="text"
+              class="form-control"
+              [class.input-error]="nameRequired || nameTooLong"
+              [(ngModel)]="employee.name"
+              list="nameListTab"
+              name="name"
+              maxlength="110"
+              data-testid="employee-name" />
+            <datalist id="nameListTab">
+              <option value="Tamilmani"></option><option value="Rahul"></option>
+              <option value="Priya"></option><option value="Karthika"></option>
+              <option value="Sneha"></option><option value="Arun"></option>
+              <option value="Divya"></option><option value="Vijay"></option>
+            </datalist>
+            <div class="field-meta">
+              @if (nameRequired) {
+                <small class="error-text" data-testid="name-required-error">Name is required</small>
+              } @else if (nameTooLong) {
+                <small class="error-text" data-testid="name-length-error">Name must not exceed 100 characters</small>
+              }
+              <small class="char-count" [class.char-over]="nameCharCount > 100">{{ nameCharCount }}/100</small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label>Email <span class="required-star">*</span></label>
+            <input
+              type="email"
+              class="form-control"
+              [class.input-error]="emailRequired || emailInvalid || emailDuplicate"
+              [(ngModel)]="employee.email"
+              name="email"
+              data-testid="employee-email" />
+            @if (emailRequired) {
+              <small class="error-text" data-testid="email-required-error">Email is required</small>
+            } @else if (emailInvalid) {
+              <small class="error-text" data-testid="email-format-error">Please enter a valid email address (e.g. name&#64;example.com)</small>
+            } @else if (emailDuplicate) {
+              <small class="error-text" data-testid="email-duplicate-error">This email is already registered</small>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label>Department <span class="optional-label">(optional)</span></label>
+            <select class="form-control" [(ngModel)]="employee.department" name="department">
+              <option value="">Select Department</option>
+              <option>Development</option><option>Backend</option><option>UI/UX</option>
+              <option>Testing</option><option>HR</option><option>Support</option>
+              <option>Finance</option><option>Marketing</option><option>Security</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Role <span class="optional-label">(optional)</span></label>
+            <select class="form-control" [(ngModel)]="employee.role" name="role">
+              <option value="">Select Role</option>
+              <option>Angular Developer</option><option>.NET Developer</option>
+              <option>UI Designer</option><option>QA Engineer</option>
+              <option>HR Manager</option><option>Support Engineer</option>
+              <option>Frontend Developer</option><option>Marketing Lead</option>
+              <option>Accountant</option><option>Security Analyst</option>
+              <option>Automation Engineer</option><option>React Developer</option>
+              <option>Java Developer</option><option>DevOps Engineer</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Experience <span class="optional-label">(optional)</span></label>
+            <select class="form-control" [(ngModel)]="employee.experience" name="experience">
+              <option value="">Select Experience</option>
+              <option>1 Year</option><option>2 Years</option><option>3 Years</option>
+              <option>4 Years</option><option>5 Years</option><option>6 Years</option>
+              <option>7 Years</option><option>8+ Years</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Status</label>
+            <select class="form-control" [(ngModel)]="employee.status">
+              <option>Active</option>
+              <option>On Leave</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>Performance (0–100)</label>
+            <input type="number" class="form-control" [(ngModel)]="employee.performance" min="0" max="100" />
+          </div>
+
+          <div class="mb-3">
+            <label>Salary ($) <span class="optional-label">(optional)</span></label>
+            <div class="salary-input-wrap">
+              <span class="salary-prefix">$</span>
+              <input type="number" class="form-control salary-input" [(ngModel)]="employee.salary" min="0" placeholder="e.g. 75000" />
+            </div>
+          </div>
+
+
+          <div class="mb-3">
+            <label>Profile Image URL</label>
+            <input
+              type="url"
+              class="form-control"
+              placeholder="https://example.com/photo.jpg"
+              [(ngModel)]="employee.image"
+              name="image" />
+            <small class="text-muted">Paste a direct image link (max 500 characters)</small>
+          </div>
+
+          @if (employee.image) {
+            <div class="image-preview">
+              <img [src]="employee.image" alt="preview" />
+            </div>
+          }
+
+        </div>
+
+        <div class="add-tab-footer">
+          <button class="cancel-btn" (click)="cancelAdd()">Cancel</button>
+          <button class="save-btn" (click)="addEmployee()" data-testid="submit-add-employee">
+            <i class="bi bi-person-plus-fill"></i> Add Employee
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>
+
+<!-- Edit Modal -->
+@if (showModal && editMode) {
+  <div class="custom-modal">
+    <div class="modal-box">
+      <div class="modal-header-custom">
+        <h3>Edit Employee</h3>
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body-custom">
+
+        @if (saveError) {
+          <div style="color:#ef4444;font-size:13px;font-weight:600;padding:10px 12px;background:rgba(239,68,68,0.1);border-radius:8px;border:1px solid rgba(239,68,68,0.3);margin-bottom:14px;">⚠ {{ saveError }}</div>
+        }
+
+        <div class="mb-3">
+          <label>Name <span class="required-star">*</span></label>
+          <input
+            type="text"
+            class="form-control"
+            [class.input-error]="nameRequired || nameTooLong"
+            [(ngModel)]="employee.name"
+            list="nameList"
+            name="name"
+            maxlength="110"
+            data-testid="employee-name" />
+          <datalist id="nameList">
+            <option value="Tamilmani"></option><option value="Rahul"></option>
+            <option value="Priya"></option><option value="Karthika"></option>
+            <option value="Sneha"></option><option value="Arun"></option>
+            <option value="Divya"></option><option value="Vijay"></option>
+          </datalist>
+          <div class="field-meta">
+            @if (nameRequired) {
+              <small class="error-text" data-testid="name-required-error">Name is required</small>
+            } @else if (nameTooLong) {
+              <small class="error-text" data-testid="name-length-error">Name must not exceed 100 characters</small>
+            }
+            <small class="char-count" [class.char-over]="nameCharCount > 100">{{ nameCharCount }}/100</small>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label>Email <span class="required-star">*</span></label>
+          <input
+            type="email"
+            class="form-control"
+            [class.input-error]="emailRequired || emailInvalid || emailDuplicate"
+            [(ngModel)]="employee.email"
+            name="email"
+            data-testid="employee-email" />
+          @if (emailRequired) {
+            <small class="error-text" data-testid="email-required-error">Email is required</small>
+          } @else if (emailInvalid) {
+            <small class="error-text" data-testid="email-format-error">Please enter a valid email address (e.g. name&#64;example.com)</small>
+          } @else if (emailDuplicate) {
+            <small class="error-text" data-testid="email-duplicate-error">This email is already registered</small>
+          }
+        </div>
+
+        <div class="mb-3">
+          <label>Department <span class="optional-label">(optional)</span></label>
+          <select class="form-control" [(ngModel)]="employee.department" name="department">
+            <option value="">Select Department</option>
+            <option>Development</option><option>Backend</option><option>UI/UX</option>
+            <option>Testing</option><option>HR</option><option>Support</option>
+            <option>Finance</option><option>Marketing</option><option>Security</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label>Role <span class="optional-label">(optional)</span></label>
+          <select class="form-control" [(ngModel)]="employee.role" name="role">
+            <option value="">Select Role</option>
+            <option>Angular Developer</option><option>.NET Developer</option>
+            <option>UI Designer</option><option>QA Engineer</option>
+            <option>HR Manager</option><option>Support Engineer</option>
+            <option>Frontend Developer</option><option>Marketing Lead</option>
+            <option>Accountant</option><option>Security Analyst</option>
+            <option>Automation Engineer</option><option>React Developer</option>
+            <option>Java Developer</option><option>DevOps Engineer</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label>Experience <span class="optional-label">(optional)</span></label>
+          <select class="form-control" [(ngModel)]="employee.experience" name="experience">
+            <option value="">Select Experience</option>
+            <option>1 Year</option><option>2 Years</option><option>3 Years</option>
+            <option>4 Years</option><option>5 Years</option><option>6 Years</option>
+            <option>7 Years</option><option>8+ Years</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label>Status</label>
+          <select class="form-control" [(ngModel)]="employee.status">
+            <option>Active</option>
+            <option>On Leave</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label>Performance (0–100)</label>
+          <input type="number" class="form-control" [(ngModel)]="employee.performance" min="0" max="100" />
+        </div>
+
+        <div class="mb-3">
+          <label>Salary ($) <span class="optional-label">(optional)</span></label>
+          <div class="salary-input-wrap">
+            <span class="salary-prefix">$</span>
+            <input type="number" class="form-control salary-input" [(ngModel)]="employee.salary" min="0" placeholder="e.g. 75000" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label>Profile Image URL</label>
+          <input
+            type="url"
+            class="form-control"
+            placeholder="https://example.com/photo.jpg"
+            [(ngModel)]="employee.image"
+            name="image" />
+          <small class="text-muted">Paste a direct image link (max 500 characters)</small>
+        </div>
+
+
+        @if (employee.image && !employee.image.startsWith('data:')) {
+          <div class="image-preview">
+            <img [src]="employee.image" alt="preview" />
+          </div>
+        }
+
+        @if (currentCreatedAt) {
+          <div class="mb-3">
+            <label style="color:#94a3b8;font-size:13px;">Created Date</label>
+            <div style="padding:10px 14px;border-radius:10px;background:rgba(99,102,241,0.08);color:#818cf8;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px;">
+              <i class="bi bi-calendar-check"></i>
+              {{ currentCreatedAt | date:'dd MMM yyyy' }}
+            </div>
+          </div>
+        }
+
+        <div class="modal-footer-custom">
+          <button class="cancel-btn" (click)="closeModal()">Cancel</button>
+          <button class="save-btn" (click)="updateEmployee()" [disabled]="saving">
+            {{ saving ? 'Updating...' : 'Update Employee' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirmation Popup -->
+@if (showDeleteConfirm) {
+  <div class="delete-confirm-overlay" (click)="cancelDelete()">
+    <div class="delete-confirm-box" (click)="$event.stopPropagation()">
+      <div class="delete-confirm-icon">
+        <i class="bi bi-trash3-fill"></i>
+      </div>
+      <h3>Delete Employee?</h3>
+      <p>Are you sure you want to delete <strong>{{ deleteTarget?.name }}</strong>? This action cannot be undone.</p>
+      <div class="delete-confirm-actions">
+        <button class="delete-cancel-btn" (click)="cancelDelete()">Cancel</button>
+        <button class="delete-confirm-btn" (click)="confirmDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+}

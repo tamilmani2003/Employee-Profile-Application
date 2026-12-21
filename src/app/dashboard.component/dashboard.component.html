@@ -1,0 +1,228 @@
+<div class="dashboard-container">
+
+  <div class="dashboard-content">
+
+    <div class="main-content">
+
+      <!-- HERO (desktop/tablet only) -->
+      <div class="hero-banner">
+
+        <div>
+
+          <h1>
+            Employee Management Dashboard
+          </h1>
+
+          <p>
+            Manage employees, analytics,
+            attendance and enterprise workflows.
+          </p>
+
+          <button
+            class="hero-btn"
+            routerLink="/employees">
+
+            <i class="bi bi-plus-circle"></i>
+
+            Add Employee
+
+          </button>
+
+        </div>
+
+        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+
+      </div>
+
+      <!-- ERROR BANNER -->
+      @if (apiError) {
+        <div class="api-error-banner">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          {{ apiError }}
+        </div>
+      }
+
+      <!-- STATS SKELETON (loading) -->
+      @if (loading) {
+        <div class="stats-grid">
+          @for (i of [1,2,3,4]; track i) {
+            <div class="stat-card skeleton-card">
+              <div class="skeleton-line wide"></div>
+              <div class="skeleton-line narrow"></div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- STATS (desktop/tablet) -->
+      @if (!loading) {
+        <div class="stats-grid">
+          <div class="stat-card blue">
+            <div><span>Total Employees</span><h2>{{ totalCount }}</h2></div>
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div class="stat-card green">
+            <div><span>Active Employees</span><h2>{{ activeCount }}</h2></div>
+            <i class="bi bi-person-check-fill"></i>
+          </div>
+          <div class="stat-card orange">
+            <div><span>On Leave</span><h2>{{ onLeaveCount }}</h2></div>
+            <i class="bi bi-calendar-event-fill"></i>
+          </div>
+          <div class="stat-card purple">
+            <div><span>Departments</span><h2>{{ departmentsCount }}</h2></div>
+            <i class="bi bi-building-fill"></i>
+          </div>
+        </div>
+      }
+
+      <!-- MOBILE DASHBOARD (shown only on mobile) -->
+      <div class="mobile-dashboard">
+
+        <!-- Greeting -->
+        <div class="mob-greeting">
+          <div>
+            <p class="mob-greet-sub">Welcome back,</p>
+            <h2 class="mob-greet-name">Tamilmani </h2>
+            <p class="mob-greet-date">{{ today | date:'EEEE, d MMMM yyyy' }}</p>
+          </div>
+          <button class="mob-add-btn" routerLink="/employees">
+            <i class="bi bi-plus-lg"></i>
+          </button>
+        </div>
+
+        <!-- Horizontal stat cards -->
+        <div class="mob-stats">
+
+          <div class="mob-stat blue">
+            <div class="mob-stat-icon"><i class="bi bi-people-fill"></i></div>
+            <div class="mob-stat-info">
+              <span>Total Employees</span>
+              <h3>{{ totalCount }}</h3>
+            </div>
+            <i class="bi bi-chevron-right mob-stat-arrow"></i>
+          </div>
+
+          <div class="mob-stat green">
+            <div class="mob-stat-icon"><i class="bi bi-person-check-fill"></i></div>
+            <div class="mob-stat-info">
+              <span>Active Employees</span>
+              <h3>{{ activeCount }}</h3>
+            </div>
+            <i class="bi bi-chevron-right mob-stat-arrow"></i>
+          </div>
+
+          <div class="mob-stat orange">
+            <div class="mob-stat-icon"><i class="bi bi-calendar-event-fill"></i></div>
+            <div class="mob-stat-info">
+              <span>On Leave</span>
+              <h3>{{ onLeaveCount }}</h3>
+            </div>
+            <i class="bi bi-chevron-right mob-stat-arrow"></i>
+          </div>
+
+          <div class="mob-stat purple">
+            <div class="mob-stat-icon"><i class="bi bi-building-fill"></i></div>
+            <div class="mob-stat-info">
+              <span>Departments</span>
+              <h3>{{ departmentsCount }}</h3>
+            </div>
+            <i class="bi bi-chevron-right mob-stat-arrow"></i>
+          </div>
+
+        </div>
+
+        <!-- Reports -->
+        <h4 class="mob-section-title">Reports</h4>
+        <a routerLink="/reports" class="mob-reports-banner">
+          <div class="mob-reports-icon">
+            <i class="bi bi-bar-chart-fill"></i>
+          </div>
+          <div class="mob-reports-text">
+            <span class="mob-reports-title">View Reports</span>
+            <span class="mob-reports-sub">Employee lists, attendance & more</span>
+          </div>
+          <i class="bi bi-chevron-right mob-reports-arrow"></i>
+        </a>
+
+      </div>
+
+      <!-- EMPLOYEE DIRECTORY — same table structure as employees page -->
+      <div class="employee-table-card d-none d-md-block">
+        <div class="table-top">
+          <div>
+            <h3>Employee Directory</h3>
+            <p>Manage employees and organization profiles</p>
+          </div>
+          <div class="header-actions">
+            <div class="search-box">
+              <i class="bi bi-search"></i>
+              <input type="text" placeholder="Search employee..." [(ngModel)]="searchText">
+            </div>
+            <button class="add-btn" (click)="openModal()">
+              <i class="bi bi-plus-circle"></i> Add Employee
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle employee-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Role</th>
+                <th>Experience</th>
+                <th>Status</th>
+                <th>Performance</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (emp of filteredEmployees; track emp.id ?? emp.email) {
+                <tr>
+                  <td>
+                    <div class="employee-info">
+                      <img [src]="getAvatar(emp)" alt="employee" />
+                      <div>
+                        <h6>{{ emp.name }}</h6>
+                        <span>{{ emp.email }}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="department">{{ emp.department }}</span></td>
+                  <td>{{ emp.role }}</td>
+                  <td>
+                    <div class="experience-badge">
+                      <i class="bi bi-briefcase-fill"></i> {{ emp.experience }}
+                    </div>
+                  </td>
+                  <td>
+                    <span class="status" [ngClass]="{ active: emp.status === 'Active', leave: emp.status === 'On Leave' }">
+                      {{ emp.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="progress progress-bar-custom">
+                      <div class="progress-bar" [style.width.%]="emp.performance"></div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="table-actions">
+                      <button class="action-btn view" routerLink="/employees"><i class="bi bi-eye-fill"></i></button>
+                      <button class="action-btn edit" routerLink="/employees"><i class="bi bi-pencil-fill"></i></button>
+                      <button class="action-btn delete" routerLink="/employees"><i class="bi bi-trash-fill"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

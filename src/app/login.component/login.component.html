@@ -1,0 +1,89 @@
+<div class="login-wrapper">
+
+  <!-- LEFT SIDE -->
+  <div class="left-panel">
+
+    <div class="content">
+
+      <div class="logo-box">
+        <i class="bi bi-people-fill"></i>
+      </div>
+
+      <h1>Employee Portal</h1>
+
+      <p>
+        Manage your workforce efficiently — all in one place.
+      </p>
+
+      <div class="feature-list">
+
+        <div class="feature-item">
+          <i class="bi bi-person-lines-fill"></i>
+          <span>Manage Employees</span>
+        </div>
+
+        <div class="feature-item">
+          <i class="bi bi-calendar-check"></i>
+          <span>Track Attendance</span>
+        </div>
+
+        <div class="feature-item">
+          <i class="bi bi-bar-chart-line-fill"></i>
+          <span>Download Reports</span>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MOBILE HEADER -->
+  <div class="mobile-header">
+    <div class="mob-logo">
+      <i class="bi bi-people-fill"></i>
+    </div>
+    <h2>Employee Portal</h2>
+    <p>Sign in to continue</p>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <div class="login-card">
+
+      <div class="user-icon">
+        <i class="bi bi-person-circle"></i>
+      </div>
+
+      <h2>Welcome Back</h2>
+
+      <p class="subtitle">Explore the live demo — no sign-up needed</p>
+
+      <!-- ERROR MESSAGE -->
+      @if (errorMessage) {
+        <div class="error-message">
+          <i class="bi bi-exclamation-circle-fill"></i>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- DEMO BUTTON -->
+      <button class="google-btn" (click)="enterDemo()">
+        <i class="bi bi-box-arrow-in-right"></i>
+        Enter Demo
+      </button>
+
+      <p class="access-note">
+        <i class="bi bi-info-circle-fill"></i>
+        Demo mode — sample data, changes are saved only in your browser
+      </p>
+
+      <!-- Hidden Google rendered button — needs min dimensions to render on mobile -->
+      <div id="hidden-google-btn" style="position:fixed;left:-9999px;top:-9999px;width:300px;height:50px;overflow:hidden;"></div>
+
+    </div>
+
+  </div>
+
+</div>
