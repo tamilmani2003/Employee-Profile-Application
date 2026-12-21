@@ -2,7 +2,7 @@
 
 An employee management web app built with **Angular 21** and **Bootstrap 5**.
 
-> **Live demo:** _link will be added after the first deploy_
+> **Live demo:** https://tamilmani2003.github.io/Employee-Profile-Application/
 >
 > Click **Enter Demo** on the login screen. The demo runs fully in the browser with sample data — any changes you make are saved only in your own browser.
 
