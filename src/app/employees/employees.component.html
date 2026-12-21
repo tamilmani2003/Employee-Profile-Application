@@ -54,7 +54,7 @@
     <div class="mobile-status-row">
       <div class="api-status-chip" [class.online]="apiOnline" [class.offline]="!apiOnline">
         <i class="bi" [class.bi-cloud-check-fill]="apiOnline" [class.bi-exclamation-triangle-fill]="!apiOnline"></i>
-        <span>{{ apiOnline ? 'Connected' : 'Offline' }}</span>
+        <span>{{ apiOnline ? 'Demo mode' : 'Offline' }}</span>
       </div>
     </div>
 
@@ -210,7 +210,7 @@
                   </td>
                   <td>
                     @if (emp.salary) {
-                      <span class="salary-badge">\${{ emp.salary | number }}</span>
+                      <span class="salary-badge">${{ emp.salary | number }}</span>
                     } @else {
                       <span class="salary-none">—</span>
                     }
@@ -256,7 +256,7 @@
                 @if (emp.salary) {
                   <div class="emp-card-meta-item">
                     <i class="bi bi-currency-dollar"></i>
-                    <span>\${{ emp.salary | number }}</span>
+                    <span>${{ emp.salary | number }}</span>
                   </div>
                 }
               </div>

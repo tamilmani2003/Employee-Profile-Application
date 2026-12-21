@@ -21,10 +21,11 @@ export class ReportsComponent implements OnInit {
   private readonly api = inject(EmployeeApiService);
   private readonly cdr = inject(ChangeDetectorRef);
 
-  selectedMonth  = '';
-  selectedYear   = '';
+  // Open on the current month so the report is populated straight away
+  selectedMonth  = String(new Date().getMonth() + 1).padStart(2, '0');
+  selectedYear   = String(new Date().getFullYear());
   selectedStatus = '';
-  submitted      = false;
+  submitted      = true;
   loading        = false;
   apiError       = '';
 
@@ -45,7 +46,7 @@ export class ReportsComponent implements OnInit {
     { value: '12', label: 'December' },
   ];
 
-  readonly years = ['2026', '2025', '2024'];
+  readonly years = [0, 1, 2].map(n => String(new Date().getFullYear() - n));
 
   ngOnInit(): void {
     const cached = localStorage.getItem('employees');

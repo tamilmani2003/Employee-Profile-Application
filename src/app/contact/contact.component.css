@@ -444,6 +444,10 @@ label{
 
 @media(max-width:768px){
 
+  .card-two{
+    right: 0;
+  }
+
   .mob-back-icon {
     display: flex;
     align-items: center;

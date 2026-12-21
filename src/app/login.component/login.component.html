@@ -69,15 +69,23 @@
       }
 
       <!-- DEMO BUTTON -->
-      <button class="google-btn" (click)="enterDemo()">
-        <i class="bi bi-box-arrow-in-right"></i>
+      <button class="google-btn demo-btn" (click)="enterDemo()">
         Enter Demo
+        <i class="bi bi-arrow-right"></i>
       </button>
 
       <p class="access-note">
         <i class="bi bi-info-circle-fill"></i>
         Demo mode — sample data, changes are saved only in your browser
       </p>
+
+      <div class="tech-stack">
+        <span>Angular 21</span><span>TypeScript</span><span>Bootstrap 5</span><span>Chart.js</span>
+      </div>
+
+      <a class="source-link" href="https://github.com/tamilmani2003/Employee-Profile-Application" target="_blank" rel="noopener">
+        <i class="bi bi-github"></i> View source on GitHub
+      </a>
 
       <!-- Hidden Google rendered button — needs min dimensions to render on mobile -->
       <div id="hidden-google-btn" style="position:fixed;left:-9999px;top:-9999px;width:300px;height:50px;overflow:hidden;"></div>

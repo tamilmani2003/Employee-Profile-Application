@@ -6,6 +6,12 @@ An employee management web app built with **Angular 21** and **Bootstrap 5**.
 >
 > Click **Enter Demo** on the login screen. The demo runs fully in the browser with sample data — any changes you make are saved only in your own browser.
 
+![Dashboard](docs/dashboard.png)
+
+| Login | Employees | Reports | Mobile |
+|---|---|---|---|
+| ![Login](docs/login.png) | ![Employees](docs/employees.png) | ![Reports](docs/reports.png) | ![Mobile](docs/mobile.png) |
+
 ## Features
 
 - **Dashboard** — headcount, active / on-leave counts, department breakdown and charts (Chart.js)

@@ -34,8 +34,15 @@ function load(): Employee[] {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) return JSON.parse(raw);
   } catch {}
-  const now = new Date().toISOString();
-  const seeded = SEED.map(e => ({ ...e, createdAtUtc: now, updatedAtUtc: now }));
+  // Spread join dates over recent months so the monthly reports have variety
+  const monthsAgo = [0, 0, 1, 0, 2, 1, 0, 3, 0, 1, 2, 0];
+  const seeded = SEED.map((e, i) => {
+    const d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() - monthsAgo[i % monthsAgo.length]);
+    const joined = d.toISOString();
+    return { ...e, createdAtUtc: joined, updatedAtUtc: joined };
+  });
   save(seeded);
   return seeded;
 }

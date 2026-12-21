@@ -65,7 +65,7 @@ profile = {
 
   about:'Passionate Angular developer with experience in enterprise dashboard systems.',
 
-  image:'https://i.pravatar.cc/200?img=12'
+  image:'https://ui-avatars.com/api/?name=Tamilmani+Murugan&background=2563eb&color=fff&size=200&bold=true'
 
 };
 

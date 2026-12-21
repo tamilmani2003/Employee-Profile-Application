@@ -35,7 +35,7 @@ export class SettingsComponent implements OnInit, OnDestroy {
 
   };
 
-  profileImage: string = 'https://i.pravatar.cc/100?img=12';
+  profileImage: string = 'https://ui-avatars.com/api/?name=Tamilmani+Murugan&background=2563eb&color=fff&size=200&bold=true';
 
   security = {
 
